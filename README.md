@@ -316,7 +316,9 @@ commit, what's in flight, the clock, the gap since the harness was last up.
 - **Compaction** follows your own Claude settings (`autoCompactWindow`, per
   model) — the harness adds no policy, but it announces the start, finish and
   size in the transcript, because a long compaction is otherwise a silence that
-  reads as a hang.
+  reads as a hang. It also says, once, when the window in force is smaller
+  than the one your settings ask for — a long-lived session can end up with a
+  stale idea of a model's window, and the cure is `/restart`.
 - **`/restart`** in the composer: the harness exits cleanly and the `beth`
   wrapper starts it again on the same port, picking up whatever code is on
   disk; the page reconnects by itself and the session resumes. Refused while a
@@ -443,6 +445,7 @@ Finer knobs (timeouts, settle intervals, the bind address) are enumerated in
 | `ui/listen.js` / `ui/speaker.js` / `ui/wire.js` | The fallback (browser) ear, the mouth, and the wire panel — native ES modules, each tested from node with a stubbed browser object |
 | `workIndex.ts` / `workItems.ts` / `plansReader.ts` / `spokenName.ts` | The work contract, its built-in reader (tasks and findings), and the spoken names |
 | `findings.ts` | Which findings have been read — the digest's state, in the state dir |
+| `compactWindow.ts` | The compaction window your settings ask for against the one in force — says so when they differ |
 | `inbox.ts` | The other built-in reader: hand-offs from other agents, addressed by name; the acks, never the producer's file |
 | `statusLine.ts` | The terminal's bottom line — where she is, and whether she is thinking; nothing off a TTY |
 | `planName.ts` | ⚠ The one plan-file writer — `name:` on rename, nothing else |

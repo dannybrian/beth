@@ -14,6 +14,8 @@ export type UsageSnapshot = {
   contextPct: number;
   contextTokens: number;
   contextMax: number;
+  /** What the Claude settings ask for this model's compaction window — absent when they ask for nothing. */
+  contextAsked?: number;
   turnInput: number;
   turnOutput: number;
   turnCached: number;
@@ -120,6 +122,11 @@ export type UIMessage =
   // context takes a while to summarise and nothing else on the page moves
   // meanwhile, which in a spoken conversation reads exactly like a hang.
   | { type: 'compact'; state: 'started' | 'done' | 'failed'; detail?: string }
+  // The compaction window in force is smaller than the one the settings ask
+  // for (compactWindow.ts). Transcript, so it replays; said once per standing
+  // shortfall. Its own type rather than a `compact` state: an old tab draws an
+  // unknown state as "compaction failed", and ignores an unknown type.
+  | { type: 'compact_window'; text: string; asked: number; inForce: number }
   | { type: 'ask'; id: string; questions: AskQuestion[] }
   | { type: 'ask_resolved'; id: string; answers: Record<string, string> }
   // `canAlways` is false when the SDK offered no rule that would cover this call

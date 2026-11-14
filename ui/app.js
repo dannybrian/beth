@@ -1480,6 +1480,13 @@ const handlers = {
             ? `🗜 compacted${m.detail ? ` (${m.detail})` : ''}`
             : `🗜 compaction failed — ${m.detail ?? 'no reason given'}`;
     }),
+  // The settings ask for a bigger compaction window than the one in force.
+  // The server words it (compactWindow.ts); a ⚠ rather than the 🗜, because
+  // nothing compacted — this is why the next one will come early.
+  compact_window: (m) =>
+    entry('activity', (n) => {
+      n.textContent = `⚠ ${m.text}`;
+    }),
   ask: renderAsk,
   ask_resolved: (m) => askCards.get(m.id)?.settle(m.answers ?? {}),
   approval: renderApproval,
@@ -2415,6 +2422,10 @@ function renderStats() {
       ctxPct
     )
   );
+  // A LEVEL beside the transcript's one-time line: the line scrolls away, and
+  // this is where he looks when she seems to be compacting too often.
+  if (u && u.contextAsked > u.contextMax)
+    box.append(statRow('⚠ window', `${kfmt(u.contextMax)} in force, settings ask ${kfmt(u.contextAsked)}`));
 
   if (u) {
     box.append(el('h3', null, 'This turn'));

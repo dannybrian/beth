@@ -144,7 +144,9 @@ warbles at chunk seams doesn't error — she just mishears him), `ear/scribeEngi
 (driven by REAL captured frames from `src/ear/fixtures/`, including a live
 `auth_error` and the fatal oversized-keyterm `invalid_request`), `earHost` (two armed
 tabs would be two paid sessions; spend counted on parked audio), and `remoteEar`
-(off() sending what it held, a steal leaving a mic that looks live). `voiceRoom` and the
+(off() sending what it held, a steal leaving a mic that looks live). `compactWindow` is the
+same shape (a missed shortfall is a director compacted ten times with no symptom; a
+warning repeated every turn is one nobody reads by the second day). `voiceRoom` and the
 room half of `speakOut` follow: a stick nobody can break is a beth who went quiet for no
 reason, a wrong steal cuts a live sentence, and a page ending a line without reporting it
 (`speaker`'s report tests) holds every other harness mute with no symptom here.
@@ -529,6 +531,23 @@ These cost hours. Don't rediscover them.
   only says so: a `compact` message puts start/finish/failure in the transcript,
   because a big compaction is the longest silence a turn has, and unannounced
   in a spoken conversation it reads as a hang.
+  ⚠ The window ASKED for is not always the window in force (2026-11-14,
+  `src/compactWindow.ts`). The CLI honours the setting only up to the context
+  window it believes the model has, and beadgame's three-day-old CLI process,
+  switched live to Fable 5.2, believed 200k for a 1M model: a 400k setting
+  compacted at 167k ten times in two days, over a 67k floor, with no line
+  anywhere. A FRESH process on the same binary reported 400k, so the cure was
+  a restart — NOT a newer CLI, which is what a `grep` of the binary suggested
+  (model data is server-fed; the binary's strings prove nothing). The session
+  now compares the two at every context read it already makes and says so
+  once per standing shortfall: a `compact_window` line in the transcript, the
+  terminal, and a level row in the stats panel. ⚠ It reads the same three
+  settings files the CLI does (user, project, local — later wins, probed) and
+  IGNORES an out-of-range value as the CLI does (it is dropped, not clamped:
+  only 100k–1M was taken), or a typo becomes a warning about nothing. ⚠ A
+  model whose window really is smaller than the setting (Haiku 4.5 at 200k)
+  warns too, truthfully — the line says what is in force and does not guess
+  at what the model deserves.
 - **The wire panel PULLS; nothing about it rides the bus.** `wireTap.ts` records a
   compact form of every SDK message (session.ts taps `handle()` before its switch — the
   types the switch ignores are the panel's whole point) and the page fetches

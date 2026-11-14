@@ -31,6 +31,7 @@ import { bootSuggestion, type Suggestion } from './suggestion.ts';
 import { stripAudioTags, VOCALIZATION_PROMPT } from './audioTags.ts';
 import { renderInline } from './markdown.ts';
 import { compactNote, summarizeTool } from './activity.ts';
+import { WindowWatch, shortfallNote, windowSettingsFiles } from './compactWindow.ts';
 import type { Pasted } from './pasted.ts';
 
 type InputStream = AsyncIterable<SDKUserMessage> & { push(m: SDKUserMessage): void; end(): void };
@@ -170,6 +171,8 @@ export class SessionManager {
   role: RoleAssessment;
   /** The wire tap — every SDK message, compactly, for the panel to pull. */
   readonly wire = new WireTap();
+  /** The compaction window asked for against the one in force (compactWindow.ts). */
+  private windowWatch: WindowWatch;
 
   private cfg: HarnessConfig;
   private bus: ConversationBus;
@@ -209,6 +212,7 @@ export class SessionManager {
     // switch a live session to a model it should have started on.
     this.modelChoice = settings?.get('model') ?? '';
     this.cfg = cfg;
+    this.windowWatch = new WindowWatch(windowSettingsFiles(cfg.repo));
     this.bus = bus;
     this.events = events;
     this.pending = pending;
@@ -581,6 +585,25 @@ export class SessionManager {
     await this.q?.setModel(model);
     this.modelValue = model;
     this.bus.publish({ type: 'model', model });
+    // The switch is the moment a shortfall begins, so say it now rather than
+    // at the end of a turn that may already have compacted on the way.
+    try {
+      if (this.q) this.noteWindow(await this.q.getContextUsage());
+    } catch {
+      /* best-effort: the turn-end read will catch it */
+    }
+  }
+
+  /**
+   * Says, once, when the compaction window in force is smaller than the one
+   * the settings ask for — see compactWindow.ts for the three days this cost.
+   */
+  private noteWindow(ctx: { maxTokens?: unknown; autoCompactThreshold?: unknown }) {
+    const short = this.windowWatch.check(this.modelValue, ctx);
+    if (!short) return;
+    const text = shortfallNote(short);
+    console.log(`  context: ${text}`);
+    this.bus.publish({ type: 'compact_window', text, asked: short.asked, inForce: short.inForce });
   }
 
   /** The model this conversation is running on. */
@@ -855,6 +878,7 @@ export class SessionManager {
       ctxPct = c.percentage;
       ctxTokens = c.totalTokens;
       ctxMax = c.maxTokens;
+      this.noteWindow(c);
     } catch {
       /* context read is best-effort */
     }
@@ -866,6 +890,7 @@ export class SessionManager {
       contextPct: ctxPct,
       contextTokens: ctxTokens,
       contextMax: ctxMax,
+      contextAsked: this.windowWatch.asked(this.modelValue) ?? undefined,
       turnInput: u.input_tokens ?? 0,
       turnOutput: u.output_tokens ?? 0,
       turnCached: u.cache_read_input_tokens ?? 0,
