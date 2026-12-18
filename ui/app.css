@@ -218,6 +218,19 @@ body {
   font-weight: 600;
 }
 .bench a:hover { color: var(--text); }
+/* Remote, and it only resolves on the Mac (vantage.js): text that says why,
+   not a link that takes the tap and fails somewhere else. */
+a.maconly,
+.bench a.maconly,
+.bench a.maconly:hover,
+.rurl a.maconly,
+a.filelink.maconly,
+a.filelink.maconly:hover {
+  color: var(--muted);
+  cursor: default;
+  text-decoration: none;
+  background: none;
+}
 .bench-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
 /* The label if she gave one, else the url — and CROPPED, because this is a
    clickable that persists rather than something you read. It sits between the

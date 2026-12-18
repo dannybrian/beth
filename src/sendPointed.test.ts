@@ -104,3 +104,23 @@ test('an arrival he already closed before his next turn is not announced', () =>
   s.sendPointed('hi');
   assert.equal(sent[0], 'hi');
 });
+
+test('where he is rides the turn it changes on, once, and never the transcript', () => {
+  const { s, sent, shown } = harness();
+  s.sendPointed('open the app for me', [], 'remote');
+  assert.match(sent[0], /^\[harness: Danny is now reaching you from another device/);
+  assert.match(sent[0], /\nopen the app for me$/);
+  assert.equal(shown(), 'open the app for me');
+  // Still on the phone: not an edge, so nothing but his words.
+  s.sendPointed('and the logs?', [], 'remote');
+  assert.equal(sent[1], 'and the logs?');
+  s.sendPointed('ok, at my desk now', [], 'local');
+  assert.match(sent[2], /^\[harness: Danny is back at this Mac\.\]\nok, at my desk now$/);
+});
+
+test('a session that is only ever local is told nothing about where he is', () => {
+  const { s, sent } = harness();
+  s.sendPointed('morning', [], 'local');
+  s.sendPointed('and then?');
+  assert.deepEqual(sent, ['morning', 'and then?']);
+});

@@ -319,6 +319,11 @@ commit, what's in flight, the clock, the gap since the harness was last up.
   reads as a hang. It also says, once, when the window in force is smaller
   than the one your settings ask for — a long-lived session can end up with a
   stale idea of a model's window, and the cure is `/restart`.
+- **Away from the Mac.** Reached over the tailnet, she is told once that you
+  cannot see the Mac's screen and that localhost links will not open for you,
+  and told again when you are back; the page says the same of its own controls
+  — `>_` and the hand-off open on the Mac, a localhost url is drawn as text.
+  Read from the request, per turn, so two devices at once is fine. `docs/vantage.md`.
 - **`/restart`** in the composer: the harness exits cleanly and the `beth`
   wrapper starts it again on the same port, picking up whatever code is on
   disk; the page reconnects by itself and the session resumes. Refused while a
@@ -446,6 +451,7 @@ Finer knobs (timeouts, settle intervals, the bind address) are enumerated in
 | `workIndex.ts` / `workItems.ts` / `plansReader.ts` / `spokenName.ts` | The work contract, its built-in reader (tasks and findings), and the spoken names |
 | `findings.ts` | Which findings have been read — the digest's state, in the state dir |
 | `compactWindow.ts` | The compaction window your settings ask for against the one in force — says so when they differ |
+| `vantage.ts` | Local or remote, off the request's `Host`; what she has been told about it, said on the edge |
 | `inbox.ts` | The other built-in reader: hand-offs from other agents, addressed by name; the acks, never the producer's file |
 | `statusLine.ts` | The terminal's bottom line — where she is, and whether she is thinking; nothing off a TTY |
 | `planName.ts` | ⚠ The one plan-file writer — `name:` on rename, nothing else |
@@ -466,8 +472,8 @@ Finer knobs (timeouts, settle intervals, the bind address) are enumerated in
 
 `docs/` holds design records — the reasoning behind the voice plane, the ear, the
 status surface, personal context, the plans panel, the inbox, the run button,
-findings, `/director-skills`, and the desk (agreed, unbuilt: one page over several
-running directors) — written so a fresh session can pick the work up without the
+findings, `/director-skills`, vantage, and the desk (agreed, unbuilt: one page over
+several running directors) — written so a fresh session can pick the work up without the
 conversation that produced it.
 
 ## Machine gotcha

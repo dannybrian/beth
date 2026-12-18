@@ -9,6 +9,7 @@ import { tabTitle } from '/title.js';
 import { testFailureText, commandOutputText, sizeLabel, fenced, inlineCode } from '/paste.js';
 import { nearestLine, parseBlocks, renderBlocks } from '/md.js';
 import { createBell } from '/bell.js';
+import { macOnly, MAC_ONLY_WHY } from '/vantage.js';
 const $ = (id) => document.getElementById(id);
 const transcript = $('transcript');
 const el = (tag, cls, text) => {
@@ -75,6 +76,30 @@ const renderUser = (m) =>
 /** The bound repo's absolute path, from `hello` — needed to build editor URLs. */
 let repoPath = '';
 
+/**
+ * True when this page is not on the Mac (`hello.remote`, docs/vantage.md). It
+ * changes nothing about what the controls DO — only what they say, so that a
+ * tap from the iPad is not a surprise on a screen he cannot see.
+ */
+let remote = false;
+
+/**
+ * Give an anchor its url, or — remote, and the url only resolves on the Mac —
+ * draw it as text that says why. A link that takes the tap and fails somewhere
+ * else is worse than no link. `title` is what the hover says when it IS a link.
+ */
+function setHref(a, url, title) {
+  if (remote && macOnly(url)) {
+    a.removeAttribute('href');
+    a.classList.add('maconly');
+    a.title = `${url}\n${MAC_ONLY_WHY}`;
+    return;
+  }
+  a.classList.remove('maconly');
+  a.href = url;
+  if (title !== undefined) a.title = title;
+}
+
 function openInEditor(link) {
   // vscode://file/<abs>[:line] is a well-defined scheme and needs no local server.
   const abs = `${repoPath}/${link.path}`;
@@ -108,12 +133,20 @@ function linkNode(link, label) {
   // reader exists to remove. What `kind` decides is whether the reader's header
   // carries plan actions, not whether it opens.
   const readable = MD_LINK.test(link.path);
-  a.title = readable
-    ? `${link.path}\nClick to read it here · ${mod}click to open in VSCode`
-    : `${link.path}\nClick to open in VSCode`;
+  // Remote, the editor half is gone: `vscode://file/<abs>` names a path on the
+  // Mac, and on the iPad it is an "address is invalid" sheet. Markdown still
+  // reads here; anything else says where it lives and does nothing.
+  a.title = remote
+    ? readable
+      ? `${link.path}\nClick to read it here`
+      : `${link.path}\nA file on the Mac — it opens in an editor there, not from this device`
+    : readable
+      ? `${link.path}\nClick to read it here · ${mod}click to open in VSCode`
+      : `${link.path}\nClick to open in VSCode`;
+  if (remote && !readable) a.classList.add('maconly');
   a.onclick = (e) => {
     e.preventDefault();
-    if (readable && !(e.metaKey || e.ctrlKey)) {
+    if (readable && (remote || !(e.metaKey || e.ctrlKey))) {
       // READ it, and ONLY read it. Pointing used to ride along here, which was
       // wrong twice over: opening something to look at it is not the same act as
       // telling Beth to hold it, and the chip is SYNCED — so a glance quietly
@@ -122,6 +155,7 @@ function linkNode(link, label) {
       openPlanPreview(link.path);
       return;
     }
+    if (remote) return;
     openInEditor(link);
   };
   return a;
@@ -689,8 +723,11 @@ function renderBench(m) {
   // stays in the title for when the ellipsis has eaten the interesting half.
   const short = m.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
   const a = $('bench-link');
-  a.href = m.url;
-  a.title = `${m.url} — opens in a new tab${m.source === 'run' ? '\nPut here by the run button; it comes down when the app stops' : ''}`;
+  setHref(
+    a,
+    m.url,
+    `${m.url} — opens in a new tab${m.source === 'run' ? '\nPut here by the run button; it comes down when the app stops' : ''}`
+  );
   const label = $('bench-label');
   label.textContent = m.label ?? '';
   label.hidden = !m.label;
@@ -990,7 +1027,7 @@ function planActions(item) {
   const hand = el('button', 'handoff', '\u203a_');
   hand.title = item.claim?.live
     ? `Claimed by a live session (${item.claim.owner}) — hand off is blocked`
-    : `Open a Claude Code session on "${item.spoken}"`;
+    : `Open a Claude Code session on "${item.spoken}"${remote ? ' — it opens ON THE MAC, not on this device' : ''}`;
   if (item.claim?.live) hand.classList.add('blocked');
   hand.onclick = async (e) => {
     e.stopPropagation();
@@ -1362,6 +1399,11 @@ function feedEvent(e) {
 const handlers = {
   hello: (m) => {
     repoPath = m.repo;
+    // Absent on an older server, which is "as it was": local.
+    remote = m.remote === true;
+    $('term-open').title = remote
+      ? 'Open a terminal in this repo — ON THE MAC, not on this device'
+      : 'Open a terminal in this repo (on the machine running the harness)';
     imagesOk = Boolean(m.images);
     $('run-box').hidden = !m.run;
     $('attach').hidden = !imagesOk;
@@ -2273,7 +2315,7 @@ function renderRunPanel() {
   if (s.url) {
     const row = el('div', 'rurl');
     const a = el('a', null, s.url);
-    a.href = s.url;
+    setHref(a, s.url);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     row.append(a);

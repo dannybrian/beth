@@ -146,7 +146,11 @@ warbles at chunk seams doesn't error — she just mishears him), `ear/scribeEngi
 tabs would be two paid sessions; spend counted on parked audio), and `remoteEar`
 (off() sending what it held, a steal leaving a mic that looks live). `compactWindow` is the
 same shape (a missed shortfall is a director compacted ten times with no symptom; a
-warning repeated every turn is one nobody reads by the second day). `voiceRoom` and the
+warning repeated every turn is one nobody reads by the second day). `vantage` too (a remote
+turn read as local leaves her pointing him at localhost from his phone, a local one read
+as remote has her telling him he cannot see the screen in front of him, and a note that
+rides every turn is one she starts answering) — with its scaffold half in `sendPointed`
+and `ui/vantage.js`'s `macOnly` beside it (a wrong yes takes a working link away). `voiceRoom` and the
 room half of `speakOut` follow: a stick nobody can break is a beth who went quiet for no
 reason, a wrong steal cuts a live sentence, and a page ending a line without reporting it
 (`speaker`'s report tests) holds every other harness mute with no symptom here.
@@ -785,6 +789,22 @@ the conversation that produced it. Where things stand:
   the repo — so a restart, or an app started from a terminal, reads true. The group is
   stopped, not the pid (`node --watch` keeps the parent). Tulito and a script-verb
   contract are set aside with their reopening signal.
+
+- **`vantage.md`** — BUILT (2026-12-18, `src/vantage.ts`, `ui/vantage.js`). She knew
+  nothing about where Danny is looking from, and since the tailnet serve that made some
+  answers WRONG: localhost links that do not open, things "opened for you" on a Mac he
+  cannot see. ONE fact, local or remote, read from the `Host` of the request that
+  carried the TURN (two tabs means there is no "the browser"), told to her on the edge
+  as a `[harness: …]` line on her copy only, and sent to the page on `hello` so `>_`,
+  the hand-off, localhost urls and editor links say they are on the Mac. ⚠ Advisory,
+  never a gate — `Host` is the client's to set; when in doubt it is LOCAL, which is
+  "nothing changes". ⚠ What she was told lives in the state dir, because a `/restart`
+  replaces the process and RESUMES her session; an unresumed session forgets it, and a
+  compaction while remote makes it `unsure` (the next turn says where he is either
+  way), not forgotten. ⚠ The remote rendering has NOT been seen on screen and the
+  fixture hosts are served names, not a captured request — the doc says what closes
+  both. ⚠ Phone-sized, user-agent sniffing and style rules are set aside there with
+  their reopening signals; do not re-propose them from here.
 
 Already done from the same list, so do not re-plan them: the spoken settle window is
 2500 ms, the speech levels and last-paragraph excerpt exist (`spoken.ts`), and the

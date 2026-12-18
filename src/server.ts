@@ -35,6 +35,7 @@ import type { AppRunner } from './appRunner.ts';
 import type { Suggestion } from './suggestion.ts';
 import { setPlanName } from './planName.ts';
 import { originAllowed } from './origin.ts';
+import { vantageOf } from './vantage.ts';
 import { EarHost } from './earHost.ts';
 import { ScribeEngine } from './ear/scribeEngine.ts';
 import { resolveImage, resolveMarkdown } from './showImage.ts';
@@ -229,6 +230,11 @@ export function createServer(deps: {
         // That there is a run button to draw. Absent on an older harness, where
         // a page drawing one would get a 404 for every press.
         run: true,
+        // Whether THIS page is somewhere other than the Mac (vantage.ts), read
+        // from the connection's own Host. The page uses it only to say what its
+        // controls do — `>_` and the hand-off open on the Mac, a localhost link
+        // will not open at all. Absent on an older harness: the page is as it was.
+        remote: vantageOf(req.headers) === 'remote',
         streamId,
       });
       send({ type: 'voice', state: 'idle', status: deps.speakOut.status() });
@@ -344,7 +350,10 @@ export function createServer(deps: {
             // hitting send is a legitimate "tell me about this". A picture alone
             // is the same gesture.
             if (!text && !work.pointed().length && !images.length) return json(400, { error: 'empty turn' });
-            session.sendPointed(text, images);
+            // Where THIS turn came from — the request's own Host, not anything
+            // the page says about itself, and not the session's: two tabs on two
+            // devices is ordinary, and the one that spoke is the one answered.
+            session.sendPointed(text, images, vantageOf(req.headers));
             return json(200, { ok: true });
           }
           case '/api/handoff': {
@@ -368,7 +377,8 @@ export function createServer(deps: {
               text: `handed ${target} to Claude Code`,
               ref: target,
             });
-            bus.publish({ type: 'activity', tool: 'handoff', detail: `Claude Code ← ${target}` });
+            const away = vantageOf(req.headers) === 'remote' ? ' — on the Mac' : '';
+            bus.publish({ type: 'activity', tool: 'handoff', detail: `Claude Code ← ${target}${away}` });
             // Tell the director, so she is not surprised by work starting.
             session.send(
               `FYI — Danny just handed ${target} to a fresh Claude Code session in a terminal. It will claim the plan itself. Do not start work on it.`,
@@ -589,7 +599,10 @@ export function createServer(deps: {
             // A terminal in the repo, nothing seeded. Local-only by the same
             // construction as the hand-off above — this spawns a shell.
             const { command } = openTerminalAt(cfg.repo);
-            bus.publish({ type: 'activity', tool: 'terminal', detail: `opened a terminal in ${cfg.repo}` });
+            // Said in the line the click writes, because from the iPad the window
+            // it opened is on a screen he is not looking at (vantage.ts).
+            const away = vantageOf(req.headers) === 'remote' ? ' — on the Mac' : '';
+            bus.publish({ type: 'activity', tool: 'terminal', detail: `opened a terminal in ${cfg.repo}${away}` });
             return json(200, { ok: true, command });
           }
           case '/api/restart': {

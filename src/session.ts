@@ -32,6 +32,7 @@ import { stripAudioTags, VOCALIZATION_PROMPT } from './audioTags.ts';
 import { renderInline } from './markdown.ts';
 import { compactNote, summarizeTool } from './activity.ts';
 import { WindowWatch, shortfallNote, windowSettingsFiles } from './compactWindow.ts';
+import { VantageNote, type Vantage } from './vantage.ts';
 import type { Pasted } from './pasted.ts';
 
 type InputStream = AsyncIterable<SDKUserMessage> & { push(m: SDKUserMessage): void; end(): void };
@@ -173,6 +174,8 @@ export class SessionManager {
   readonly wire = new WireTap();
   /** The compaction window asked for against the one in force (compactWindow.ts). */
   private windowWatch: WindowWatch;
+  /** Where she has been told Danny is looking from (vantage.ts). */
+  private vantage: VantageNote;
 
   private cfg: HarnessConfig;
   private bus: ConversationBus;
@@ -213,6 +216,7 @@ export class SessionManager {
     this.modelChoice = settings?.get('model') ?? '';
     this.cfg = cfg;
     this.windowWatch = new WindowWatch(windowSettingsFiles(cfg.repo));
+    this.vantage = new VantageNote(path.join(cfg.stateDir, 'vantage.json'));
     this.bus = bus;
     this.events = events;
     this.pending = pending;
@@ -324,6 +328,9 @@ export class SessionManager {
 
   start(kickoff?: string, opts: { allowResume?: boolean } = {}) {
     const resume = opts.allowResume === false ? undefined : this.loadPriorSession();
+    // A session that is not resumed was told nothing about where he is — a
+    // /clear, a persona switch, `beth --fresh`, or simply no prior session.
+    if (!resume) this.vantage.forget();
     this.q = query({
       prompt: this.input,
       options: {
@@ -452,7 +459,11 @@ export class SessionManager {
     ].join('\n');
   }
 
-  sendPointed(text: string, images: Pasted[] = []): number {
+  /**
+   * `from` is where the request carrying this turn came from (vantage.ts) —
+   * absent for a caller that has no request, which changes nothing.
+   */
+  sendPointed(text: string, images: Pasted[] = [], from?: Vantage): number {
     // The two moments a personal beat is allowed are the boot greeting and the
     // first turn after a LONG GAP — he is arriving, not returning mid-task. Any
     // other turn is work in progress, and interrupting that to ask how his week
@@ -472,6 +483,13 @@ export class SessionManager {
     if (preamble) forModel = `${preamble}\n${forModel}`;
     const arrived = this.arrivalsPreamble();
     if (arrived) forModel = `${arrived}\n${forModel}`;
+    // Where he is, said only on the turn it changes. On her copy alone, like
+    // every scaffold above: `text` is what he said and stays that.
+    const whereabouts = this.vantage.note(from);
+    if (whereabouts) {
+      forModel = `${whereabouts}\n${forModel}`;
+      console.log(`  vantage: ${from} — she has been told`);
+    }
     // The picture rides as a block; the PATH rides as words, because a block is
     // something she can look at and a path is something she can hand on — a
     // worker never sees her context, but it can Read a file.
@@ -785,6 +803,8 @@ export class SessionManager {
       return;
     }
     if (m.subtype === 'compact_boundary') {
+      // The summary may or may not have kept where he is (vantage.ts).
+      this.vantage.unsure();
       this.bus.publish({ type: 'compact', state: 'done', detail: compactNote(m.compact_metadata) });
       return;
     }
